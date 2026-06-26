@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCBE 당첨자 선정 툴</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* ── MRT Design System Tokens ── */
+    :root {
+      /* Gray Scale */
+      --gray-0:    #FFFFFF;
+      --gray-50:   #F4F6F8;
+      --gray-60:   #EBEEF3;
+      --gray-80:   #DDE2EA;
+      --gray-100:  #CDD3DE;
+      --gray-200:  #B2BAC9;
+      --gray-300:  #8E98AB;
+      --gray-400:  #6B7788;
+      --gray-500:  #4E5C70;
+      --gray-600:  #3A4559;
+      --gray-700:  #2B3347;
+      --gray-800:  #1C2235;
+      --gray-900:  #111827;
+      --gray-1000: #080D18;
+
+      /* Blue Scale */
+      --blue-50:  #EBF3FF;
+      --blue-100: #D1E8FD;
+      --blue-200: #A3CFFC;
+      --blue-300: #6BB5FA;
+      --blue-400: #3B9BF8;
+      --blue-500: #1A7EF5;
+      --blue-600: #0D65D6;
+      --blue-700: #0A4FB5;
+      --blue-800: #083D90;
+      --blue-900: #052A6B;
+
+      /* Green Scale */
+      --green-50:  #F0FDF8;
+      --green-100: #D1FAE5;
+      --green-500: #059669;
+      --green-600: #047857;
+
+      /* Yellow Scale */
+      --yellow-50:  #FFFBEB;
+      --yellow-400: #FBBF24;
+      --yellow-500: #F59E0B;
+      --yellow-600: #D97706;
+
+      /* Red Scale */
+      --red-50:  #FFF0F0;
+      --red-400: #F87171;
+      --red-500: #EF4444;
+      --red-600: #DC2626;
+
+      /* Semantic */
+      --color-primary:       var(--blue-500);
+      --color-primary-hover: var(--blue-600);
+      --color-primary-bg:    var(--blue-50);
+      --color-primary-border:var(--blue-100);
+
+      --color-bg:       #F5F6F7;       /* Gray/60 */
+      --color-surface:  #FFFFFF;
+      --color-border:   #DEE2E6;       /* Gray/200 */
+      --color-border-light: #F1F3F5;  /* Gray/80 */
+
+      /* Figma 12380:130997 커뮤니티 피드 색상 */
+      --color-text-primary:   #101418; /* Gray/1000 */
+      --color-text-secondary: #666D75; /* Gray/600 */
+      --color-text-tertiary:  #848C94; /* Gray/500 */
+      --color-text-body:      #343A40; /* Gray/800 */
+      --color-text-disabled:  var(--gray-200);
+
+      --color-gold:   var(--yellow-500);
+      --color-silver: var(--gray-400);
+      --color-bronze: var(--yellow-600);
+
+      /* Typography — MRT Type Ramp */
+      --font:       'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Display */
+      --text-display-lg: 700 40px/124% var(--font);
+      --text-display-md: 700 32px/124% var(--font);
+
+      /* Headline Bold */
+      --text-headline-xl:  700 28px/124% var(--font);
+      --text-headline-lg:  700 22px/124% var(--font);
+      --text-headline-md:  700 18px/124% var(--font);
+      --text-headline-sm:  700 16px/124% var(--font);
+      --text-headline-xs:  700 14px/124% var(--font);
+
+      /* Headline SemiBold */
+      --text-headline-normal-md: 600 18px/124% var(--font);
+      --text-headline-normal-sm: 600 16px/124% var(--font);
+      --text-headline-normal-xs: 600 14px/124% var(--font);
+
+      /* Paragraph */
+      --text-paragraph-lg:  500 16px/138% var(--font);
+      --text-paragraph-md:  500 15px/138% var(--font);
+      --text-paragraph-sm:  500 14px/138% var(--font);
+
+      /* Paragraph SemiBold */
+      --text-paragraph-bold-lg: 600 16px/138% var(--font);
+      --text-paragraph-bold-sm: 600 14px/138% var(--font);
+
+      /* Caption */
+      --text-caption-bold:   700 13px/124% var(--font);
+      --text-caption-normal: 500 13px/124% var(--font);
+      --text-caption-xs:     500 12px/124% var(--font);
+
+      /* Radius */
+      --radius-xs:   4px;
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-lg:   14px;
+      --radius-xl:   20px;
+      --radius-full: 9999px;
+
+      /* Shadow */
+      --shadow-xs: 0 1px 2px rgba(0,0,0,.06);
+      --shadow-sm: 0 1px 4px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* font: 단축 속성이 font-family를 리셋하는 문제 방지 — 전역 명시 */
+    html, body, body * {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.38;
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border-light);
+      padding: 0 40px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-badge {
+      background: var(--color-primary);
+      color: #fff;
+      border-radius: var(--radius-xs);
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .header-title {
+      font: var(--text-headline-sm);
+      color: var(--color-text-primary);
+    }
+    .header-dot {
+      width: 3px; height: 3px;
+      background: var(--color-border);
+      border-radius: 50%;
+      margin: 0 2px;
+    }
+    .header-sub {
+      font: var(--text-caption-normal);
+      color: var(--color-text-tertiary);
+    }
+
+    /* ── Layout ── */
+    main { max-width: 960px; margin: 0 auto; padding: 20px 20px 60px; } /* 빈칸_20 */
+
+    /* ── 페이지 컨테이너 (단일 흰 박스, 내부 섹션은 divider로 구분) ── */
+    .page-container {
+      background: #FFFFFF;
+      border: 1px solid #F1F3F5;
+      border-radius: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.03), 0 0.5px 0 rgba(0,0,0,.02);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    /* ── MRT Section Header — Figma 18615-44635 (Small) ── */
+    /* Bold 18px · lh 1.24 · tracking -0.36px · pt-20 pb-16 · px-24 */
+    .section-header {
+      padding: 20px 24px 16px;
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1.24;
+      letter-spacing: -0.36px;
+      color: #101418;
+      font-feature-settings: "ss03" 1, "ss05" 1;
+    }
+
+    /* ── Section Divider ── */
+    .section-divider {
+      height: 1px;
+      background: #F1F3F5;
+      margin: 0 24px;
+    }
+
+    /* ── Section Body (헤더 아래 콘텐츠 영역) ── */
+    .section-body {
+      padding: 0 24px 24px;
+    }
+
+    /* 결과 카드는 별도 card 클래스 유지 */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #F1F3F5;
+      border-radius: 16px;
+      padding: 30px 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.03), 0 0.5px 0 rgba(0,0,0,.02);
+    }
+
+    /* ── Upload ── */
+    .upload-zone {
+      border: 1.5px dashed var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 52px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--color-primary);
+      background: var(--color-primary-bg);
+    }
+    .upload-icon { display: flex; justify-content: center; margin-bottom: 12px; }
+    .upload-main {
+      font: var(--text-headline-normal-sm);
+      color: var(--color-text-primary);
+      margin-bottom: 6px;
+    }
+    .upload-sub {
+      font: var(--text-caption-normal);
+      color: var(--color-text-secondary);
+    }
+    #fileInput { display: none; }
+
+    /* ── Stats ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; /* Figma: gap-16 */ }
+    .stat-item {
+      background: var(--gray-50);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+      padding: 20px 24px; /* Figma popup: px-24 py-20 */
+    }
+    .stat-num {
+      font: var(--text-display-md);
+      line-height: 1.1;
+      color: var(--color-text-primary);
+    }
+    .stat-num.primary { color: var(--color-primary); }
+    .stat-num.danger  { color: var(--red-500); }
+    .stat-label {
+      font: var(--text-caption-normal);
+      color: var(--color-text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ── Filters ── */
+    .filter-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; /* Figma: gap-16 */ }
+    .filter-item { display: flex; flex-direction: column; gap: 5px; }
+    .filter-label {
+      font: var(--text-caption-bold);
+      color: var(--color-text-secondary);
+    }
+    /* ── Chip Dropdown — 8507:96379 ── */
+    /* px-10 py-6 · rounded-16 · bg:#F1F3F5 · no border · SemiBold 14px */
+    .filter-item input[type="number"],
+    .filter-item select {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.38;
+      letter-spacing: -0.14px;
+      background: #F1F3F5;
+      border: none;
+      border-radius: 16px;
+      color: #101418;
+      padding: 6px 14px; /* px-10 outer + px-4 label inner */
+      height: 32px;
+      outline: none;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.12s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .filter-item input[type="number"] { width: 120px; }
+    .filter-item input:focus, .filter-item select:focus {
+      background: #E9ECEF;
+    }
+    /* select 전용 — chevron 아이콘 */
+    .filter-item select {
+      padding-right: 28px;
+      background-image: url("data:image/svg+xml,%3Csvg width='9' height='18' viewBox='0 0 9 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 6.5L4.5 10L8 6.5' stroke='%23101418' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+
+    .divider { height: 1px; background: var(--color-border-light); margin: 30px 0; /* Figma: 섹션 구분 spacer */ }
+
+    .kw-label {
+      font: var(--text-caption-bold);
+      color: var(--color-text-secondary);
+      margin-bottom: 10px;
+    }
+
+    /* ── MRT Chip Bar — 8416:91078 ── */
+    /*
+     * chip/Tint/Off  bg:#F1F3F5 · text:#101418
+     * chip/Tint/On   bg:#101418 · text:#FFFFFF
+     * chip/Line/Off  bg:#FFFFFF · border 1px #E9ECEF · text:#343A40
+     * h:32px · px-10 py-6 · radius:16px
+     * font: Pretendard SemiBold 14px / lh 1.38 / tracking -0.14px
+     * chip bar: h-48px (py-8 + chip 32px) · horizontal scroll
+     */
+    .chip-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .tag-list { display: contents; } /* chip-bar로 대체 */
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: #F1F3F5;
+      border: none;
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.38;
+      letter-spacing: -0.14px;
+      color: #101418;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      user-select: none;
+      white-space: nowrap;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tag:hover:not(.active) {
+      background: #E9ECEF;
+    }
+    .tag.active {
+      background: #101418;
+      color: #FFFFFF;
+    }
+
+    /* ── MRT buttonGeneral ── */
+    /*
+     * Figma: TRtkkl5QJ0ly261AcqyUF9 / node 7437-9581
+     * Pill & Rectangle · Blue / Dark / Light · XS–L
+     * Default | Pressed 70% | Disabled 20%
+     */
+    .mrt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      line-height: 1.24;
+      letter-spacing: -0.3px;
+      font-feature-settings: "ss03" 1, "ss05" 1;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.12s, background 0.12s, transform 0.1s;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Shape — Figma buttonGeneral: rounded-[24px] for pill */
+    .mrt-btn-pill { border-radius: 24px; }
+    .mrt-btn-rect { border-radius: 8px; }
+
+    /* Size — L */
+    .mrt-btn-l { padding: 14px 20px; font-size: 15px; }
+    /* Size — M */
+    .mrt-btn-m { padding: 10px 16px; font-size: 15px; }
+    /* Size — S */
+    .mrt-btn-s { padding: 7px 14px; font-size: 13px; }
+    /* Size — XS */
+    .mrt-btn-xs { padding: 5px 10px; font-size: 13px; }
+
+    /* Color — Blue (Primary) */
+    .mrt-btn-blue { background: var(--blue-500); color: #fff; }
+    .mrt-btn-blue:hover:not(:disabled) { background: var(--blue-600); }
+
+    /* Color — Dark */
+    .mrt-btn-dark { background: #101418; color: #fff; }
+    .mrt-btn-dark:hover:not(:disabled) { opacity: 0.88; }
+
+    /* Color — Light */
+    .mrt-btn-light { background: var(--gray-100); color: var(--gray-900); }
+    .mrt-btn-light:hover:not(:disabled) { background: var(--gray-200); }
+
+    /* Color — Outlined */
+    .mrt-btn-outlined {
+      background: transparent;
+      color: var(--gray-700);
+      box-shadow: inset 0 0 0 1px var(--gray-200);
+    }
+    .mrt-btn-outlined:hover:not(:disabled) { background: var(--gray-50); }
+
+    /* States */
+    .mrt-btn:active:not(:disabled) { opacity: 0.7; transform: scale(0.98); }
+    .mrt-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+    .mrt-btn.spinning { animation: btnPulse 0.5s infinite; }
+    @keyframes btnPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+
+    /* ── Draw Section ── */
+    .draw-center { text-align: center; }
+    .draw-desc {
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1.8;
+      letter-spacing: -0.14px;
+      color: #848C94;
+      margin-bottom: 20px;
+    }
+    #drawBtn { /* box-shadow 없음 */ }
+
+    /* ── MRT buttonText — 3799:30012 ── */
+    /* Medium 500 · underline · #101418 · Small: 14px / -0.28px */
+    .mrt-btn-text {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1.38;
+      letter-spacing: -0.28px;
+      color: #101418;
+      text-decoration: underline;
+      text-decoration-skip-ink: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      display: none;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.1s, color 0.1s;
+      margin-top: 8px;
+    }
+    .mrt-btn-text:hover { background: rgba(16,20,24,.06); }
+    .mrt-btn-text:active { color: #848C94; }
+
+    /* ── Results ── */
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .result-title { font: var(--text-headline-lg); }
+
+    /* ── Grade Section — MRT header 스펙 적용 ── */
+    /* Figma header: pt-20 pb-4 px-20 · SemiBold 18px #101418 */
+    .grade-section { margin-bottom: 0; }
+
+    .grade-header {
+      display: flex;
+      align-items: flex-start; /* 윗선 기준 정렬 */
+      gap: 8px;
+      padding: 20px 0 12px;
+    }
+    /* 등급 뱃지: MRT chip/Tint/On 스타일 */
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.13px;
+      flex-shrink: 0;
+      margin-top: 1px; /* 제목 첫 줄 베이스라인에 시각적으로 맞춤 */
+    }
+    .g1-badge { background: #FEF3C7; color: #92400E; }
+    .g2-badge { background: #F1F3F5; color: #495056; }
+    .g3-badge { background: #FEF2E8; color: #9A3412; }
+
+    /* 등급 제목: MRT header HeadlineNormal/18 */
+    .grade-title {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 1.24;
+      letter-spacing: -0.36px;
+      color: #101418;
+      font-feature-settings: "ss03" 1, "ss05" 1;
+    }
+    /* 등급별 부제 (팀 수/혜택) */
+    .grade-sub {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 1.38;
+      letter-spacing: -0.13px;
+      color: #848C94;
+      margin-top: 2px;
+    }
+    .grade-divider { display: none; }
+
+    /* ── Winner Cards — MRT 피드 카드 스타일 ── */
+    .winner-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
+
+    .winner-card {
+      background: #FFFFFF;
+      border: 1px solid #F1F3F5;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+      opacity: 0;
+      transform: translateY(6px);
+      animation: fadeUp 0.3s ease forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* 등급별 상단 라인 제거 */
+
+    /* 재추첨 버튼 */
+    .wc-redraw-btn {
+      font-family: 'Pretendard', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: -0.11px;
+      color: #848C94;
+      background: none;
+      border: 1px solid #E9ECEF;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: 8px;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+      margin-top: 1px;
+    }
+    .wc-redraw-btn:hover {
+      border-color: #EF4444;
+      color: #EF4444;
+      background: #FFF5F5;
+    }
+    .wc-card-redrawing {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* 헤더: 닉네임 + 사용자ID */
+    .wc-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .wc-nickname {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      line-height: 1.24;
+      letter-spacing: -0.3px;
+      color: #101418;
+    }
+    .wc-uid {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 1.24;
+      letter-spacing: -0.24px;
+      color: #848C94;
+      margin-top: 2px;
+    }
+    .wc-score-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 11px;
+      background: #F1F3F5;
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      color: #495056;
+      letter-spacing: -0.12px;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    /* 메시지 영역 */
+    .wc-msg-wrap {
+      background: #F5F6F7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 4px;
+    }
+    .wc-msg {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 1.38;
+      letter-spacing: -0.13px;
+      color: #343A40;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .wc-msg.expanded {
+      display: block;
+      overflow-y: auto;
+      max-height: 180px;
+    }
+    .wc-msg-toggle {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 500;
+      font-size: 12px;
+      color: #848C94;
+      background: none;
+      border: none;
+      padding: 6px 0 0;
+      cursor: pointer;
+      display: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wc-msg-toggle:hover { color: #101418; }
+
+    /* ── Backup Table ── */
+    .backup-wrap { margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--color-border-light); /* Figma: py-30 */ }
+    .backup-title { font: var(--text-headline-xs); margin-bottom: 14px; }
+    .backup-table { width: 100%; border-collapse: collapse; }
+    .backup-table th {
+      font: var(--text-caption-bold);
+      text-align: left;
+      padding: 10px 16px; /* Figma popup: 헤더 여백 */
+      color: var(--color-text-tertiary);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .backup-table td {
+      font: var(--text-paragraph-sm);
+      padding: 14px 16px; /* Figma popup: CellList py-14 px-12 */
+      border-bottom: 1px solid var(--gray-50);
+      color: var(--color-text-secondary);
+      vertical-align: top;
+    }
+    .backup-table tr:last-child td { border-bottom: none; }
+    .backup-table tr:hover td { background: var(--gray-50); }
+    .td-rank {
+      font: var(--text-headline-xs);
+      color: var(--color-text-primary);
+    }
+    .td-nick {
+      font: var(--text-paragraph-bold-sm);
+      color: var(--color-text-primary);
+    }
+    .td-uid {
+      font: var(--text-caption-xs);
+      color: var(--color-text-tertiary);
+    }
+    .score-pill {
+      display: inline-block;
+      font: var(--text-caption-bold);
+      background: var(--color-primary-bg);
+      color: var(--blue-700);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+    }
+    .msg-preview {
+      max-width: 320px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: color 0.12s;
+    }
+    .msg-preview:hover { color: #101418; }
+    .msg-preview.expanded {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+      word-break: break-all;
+    }
+
+    /* exportBtn — mrt-btn으로 대체 */
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">M</div>
+  <span class="header-title">MCBE 당첨자 선정</span>
+  <div class="header-dot"></div>
+  <span class="header-sub">마이리얼트립 × LAFC</span>
+</header>
+
+<main>
+
+  <!-- 입력 섹션: 단일 컨테이너 + 디바이더 구조 -->
+  <div class="page-container">
+
+    <!-- 응모 데이터 업로드 -->
+    <div class="section-header">응모 데이터 업로드</div>
+    <div class="section-body" style="padding-top:0">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-main">응모 파일을 드래그하거나 클릭해서 업로드해 주세요</div>
+        <div class="upload-sub">응모ID · 사용자ID · 응모메시지 · 응모일시 컬럼이 포함된 엑셀 파일이어야 해요</div>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+    </div>
+
+    <!-- 데이터 현황 -->
+    <div id="statsSection" class="hidden">
+      <div class="section-divider"></div>
+      <div class="section-header">응모 현황</div>
+      <div class="section-body" style="padding-top:0">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">전체 응모</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num primary" id="statQualified">0</div>
+            <div class="stat-label">추첨 대상</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num danger" id="statExcluded">0</div>
+            <div class="stat-label">제외</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 품질 필터 -->
+    <div id="filterSection" class="hidden">
+      <div class="section-divider"></div>
+      <div class="section-header">추첨 기준 설정</div>
+      <div class="section-body" style="padding-top:0">
+        <div class="filter-row">
+          <div class="filter-item">
+            <label class="filter-label">응원 메시지 최소 길이</label>
+            <input type="number" id="minLength" value="50" min="0" />
+          </div>
+          <div class="filter-item">
+            <label class="filter-label">한글 비율 (%)</label>
+            <input type="number" id="minKorean" value="40" min="0" max="100" />
+          </div>
+          <div class="filter-item">
+            <label class="filter-label">중복 응모 처리</label>
+            <select id="dedupMode">
+              <option value="latest">가장 최근 응모만</option>
+              <option value="all">모두 포함</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="kw-label">아래 키워드가 응원 메시지에 포함될수록 진정성 점수가 높아져요</div>
+        <div class="chip-bar" id="keywordTags"></div>
+      </div>
+    </div>
+
+    <!-- 추첨 -->
+    <div id="drawSection" class="hidden">
+      <div class="section-divider"></div>
+      <div class="section-body draw-center" style="padding: 24px;">
+        <div class="draw-desc">
+          응원 메시지 점수 상위 15명 안에서 등급별로 랜덤 추첨해요<br>
+          1등 3팀 → 2등 3팀 → 3등 3팀 순서로 진행하며,<br>
+          나머지 중 점수가 높은 분들을 예비 당첨자 10명으로 선정해요
+        </div>
+        <button id="drawBtn" class="mrt-btn mrt-btn-pill mrt-btn-l mrt-btn-blue">추첨 시작하기</button>
+        <br>
+        <button id="resetBtn" class="mrt-btn-text">다시 추첨하기</button>
+      </div>
+    </div>
+
+  </div><!-- /page-container -->
+
+  <!-- Results -->
+  <section id="resultsSection" class="hidden">
+    <div class="card">
+      <div class="result-top">
+        <div class="result-title">당첨자가 선정됐어요</div>
+        <button id="exportBtn" class="mrt-btn mrt-btn-rect mrt-btn-s mrt-btn-outlined">결과 내보내기</button>
+      </div>
+
+      <!-- 1등 -->
+      <div class="grade-section">
+        <div class="grade-header">
+          <span class="grade-badge g1-badge">1등</span>
+          <div>
+            <div class="grade-title">항공/숙박 풀패키지</div>
+            <div class="grade-sub">MCBE + 3박4일 항공/숙박 · 3팀</div>
+          </div>
+        </div>
+        <div class="winner-cards" id="winners1"></div>
+      </div>
+
+      <div class="grade-divider"></div>
+
+      <!-- 2등 -->
+      <div class="grade-section">
+        <div class="grade-header">
+          <span class="grade-badge g2-badge">2등</span>
+          <div>
+            <div class="grade-title">사인 유니폼 + 여행포인트</div>
+            <div class="grade-sub">MCBE + 손흥민 사인 유니폼 + 50만원 · 3팀</div>
+          </div>
+        </div>
+        <div class="winner-cards" id="winners2"></div>
+      </div>
+
+      <div class="grade-divider"></div>
+
+      <!-- 3등 -->
+      <div class="grade-section">
+        <div class="grade-header">
+          <span class="grade-badge g3-badge">3등</span>
+          <div>
+            <div class="grade-title">여행포인트</div>
+            <div class="grade-sub">MCBE + 여행포인트 50만원 · 3팀</div>
+          </div>
+        </div>
+        <div class="winner-cards" id="winners3"></div>
+      </div>
+
+      <!-- 예비 당첨자 테이블 — 표시는 숨기되 재추첨 로직을 위해 DOM 유지 -->
+      <table style="display:none"><tbody id="backupList"></tbody></table>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const GRADE_CONFIG = [
+  { key:'winners1', count:3, cls:'g1' },
+  { key:'winners2', count:3, cls:'g2' },
+  { key:'winners3', count:3, cls:'g3' },
+];
+const DEFAULT_KEYWORDS = ['축구','손흥민','선수','꿈','소원','바라던','LAFC','직관','응원','현장'];
+const MAX_SCORE = 12;
+
+let allEntries = [], drawResults = null;
+let activeKeywords = new Set(DEFAULT_KEYWORDS);
+let remainingPool = []; // 추첨 후 남은 풀 — 재추첨에 사용
+
+function parseMessage(raw) {
+  if (!raw) return '';
+  try { return JSON.parse(raw).cheerMessage || ''; }
+  catch { return String(raw); }
+}
+function parseNickname(raw) {
+  if (!raw) return '(없음)';
+  try { return JSON.parse(raw).nickname || '(없음)'; }
+  catch { return String(raw); }
+}
+function koreanRatio(s) {
+  if (!s?.length) return 0;
+  return (s.match(/[가-힣]/g)||[]).length / s.length;
+}
+function sentenceCount(s) {
+  return (s.match(/[.!?。]/g)||[]).length + 1;
+}
+function scoreEntry(msg) {
+  let s = Math.min(5, Math.floor(msg.length/30));
+  s += Math.min(4, sentenceCount(msg));
+  let kw = 0; for (const k of activeKeywords) if (msg.includes(k)) kw++;
+  s += Math.min(3, kw);
+  return s;
+}
+function isQualified(e) {
+  const minLen = parseInt(document.getElementById('minLength').value)||0;
+  const minKor = (parseInt(document.getElementById('minKorean').value)||0)/100;
+  return e.cheerMessage.length >= minLen && koreanRatio(e.cheerMessage) >= minKor;
+}
+function getPool() {
+  const dedup = document.getElementById('dedupMode').value;
+  let entries = [...allEntries];
+  if (dedup==='latest') {
+    const m = new Map();
+    for (const e of entries) if (!m.has(e.사용자ID)) m.set(e.사용자ID, e);
+    entries = [...m.values()];
+  }
+  return entries.filter(isQualified).map(e=>({...e, score:scoreEntry(e.cheerMessage)}));
+}
+// 동점 구간을 Fisher-Yates로 진짜 셔플 → 같은 점수끼리는 매번 다른 순서
+function stratifiedShuffle(arr) {
+  const a = [...arr].sort((x, y) => y.score - x.score);
+  let i = 0;
+  while (i < a.length) {
+    let j = i + 1;
+    while (j < a.length && a[j].score === a[i].score) j++;
+    // a[i..j-1] 구간 셔플
+    for (let k = j - 1; k > i; k--) {
+      const r = i + Math.floor(Math.random() * (k - i + 1));
+      [a[k], a[r]] = [a[r], a[k]];
+    }
+    i = j;
+  }
+  return a;
+}
+
+// 상위 점수 풀 추첨 — 뽑을 인원의 POOL_MULT배 안에서만 랜덤 추첨
+const POOL_MULT = 5;
+function weightedDraw(pool, n) {
+  const shuffled = stratifiedShuffle(pool);
+  const topK = Math.min(n * POOL_MULT, shuffled.length);
+  return [...shuffled.slice(0, topK)].sort(() => Math.random() - 0.5).slice(0, n);
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function renderWinnerCard(e, cls, delay=0, gradeKey='') {
+  const d = document.createElement('div');
+  d.className=`winner-card ${cls}`;
+  d.style.animationDelay=`${delay}ms`;
+  d.dataset.userId = e.사용자ID;
+  d.dataset.gradeKey = gradeKey;
+  const msgId = `msg-${e.응모ID}`;
+  d.innerHTML=`
+    <div class="wc-header">
+      <div>
+        <div class="wc-nickname">${escHtml(e.nickname)}</div>
+        <div class="wc-uid">${e.사용자ID}</div>
+      </div>
+      <div style="display:flex;align-items:center;flex-shrink:0;margin-left:8px;">
+        <span class="wc-score-chip">${e.score}점</span>
+        ${gradeKey ? `<button class="wc-redraw-btn" onclick="redrawWinner('${gradeKey}','${e.사용자ID}',this)">재추첨</button>` : ''}
+      </div>
+    </div>
+    <div class="wc-msg-wrap">
+      <div class="wc-msg" id="${msgId}">${escHtml(e.cheerMessage)}</div>
+      <button class="wc-msg-toggle" onclick="toggleMsg('${msgId}', this)">더보기</button>
+    </div>`;
+  setTimeout(() => {
+    const msgEl = document.getElementById(msgId);
+    if (msgEl && msgEl.scrollHeight > msgEl.clientHeight + 2) {
+      msgEl.nextElementSibling.style.display = 'block';
+    }
+  }, 50);
+  return d;
+}
+
+// ── 특정 당첨자 재추첨 ──────────────────────────
+function redrawWinner(gradeKey, userId, btn) {
+  if (!drawResults || !drawResults[gradeKey]) return;
+
+  const confirmed = confirm(`이 당첨자를 제외하고 다시 추첨할까요?\n\n※ 제외된 분은 예비 당첨자 순위에도 포함되지 않아요.`);
+  if (!confirmed) return;
+
+  // 재추첨 대상 카드 찾기
+  const card = btn.closest('.winner-card');
+  card.classList.add('wc-card-redrawing');
+
+  setTimeout(() => {
+    // 현재 이 등급의 당첨자 중 재추첨 대상 제거
+    const currentWinners = drawResults[gradeKey];
+    const targetEntry = currentWinners.find(e => e.사용자ID === userId);
+    if (!targetEntry) return;
+
+    // 전체 당첨자 ID (재추첨 대상 제외)
+    const allWinnerIds = new Set(
+      Object.values(drawResults)
+        .flat()
+        .filter(e => e && e.사용자ID !== userId)
+        .map(e => e.사용자ID)
+    );
+
+    // 재추첨 풀: 남은 풀 + 재추첨 대상 (다른 당첨자는 제외)
+    const redrawPool = [...remainingPool, targetEntry]
+      .filter(e => !allWinnerIds.has(e.사용자ID));
+
+    if (redrawPool.length === 0) {
+      alert('추첨할 수 있는 남은 응모자가 없어요.');
+      card.classList.remove('wc-card-redrawing');
+      return;
+    }
+
+    // 새 당첨자 추첨 (점수 상위 5명 중 랜덤)
+    const newWinner = weightedDraw(redrawPool, 1)[0];
+
+    // 결과 업데이트
+    const idx = currentWinners.findIndex(e => e.사용자ID === userId);
+    drawResults[gradeKey][idx] = newWinner;
+
+    // remainingPool 업데이트: 새 당첨자 제거, 재추첨 대상 복귀
+    remainingPool = remainingPool
+      .filter(e => e.사용자ID !== newWinner.사용자ID)
+      .concat(currentWinners.filter(e => e.사용자ID === userId));
+
+    // 예비 당첨자 갱신
+    drawResults.backup = stratifiedShuffle(remainingPool).slice(0, 10);
+
+    // UI 갱신
+    const container = document.getElementById(gradeKey);
+    container.innerHTML = '';
+    drawResults[gradeKey].forEach((entry, i) => {
+      const cls = GRADE_CONFIG.find(g => g.key === gradeKey)?.cls || '';
+      container.appendChild(renderWinnerCard(entry, cls, i * 60, gradeKey));
+    });
+
+    // 예비 목록 갱신
+    const tbody = document.getElementById('backupList');
+    tbody.innerHTML = '';
+    drawResults.backup.forEach((entry, i) => {
+      const tr = document.createElement('tr');
+      const bmId=`bm-${i}`;
+      tr.innerHTML=`<td class="td-rank">${i+1}</td><td class="td-nick">${escHtml(entry.nickname)}</td><td class="td-uid">${entry.사용자ID}</td><td><span class="score-pill">${entry.score}점</span></td><td class="msg-preview" id="${bmId}" onclick="toggleBackupMsg('${bmId}')" title="클릭하여 전체 보기">${escHtml(entry.cheerMessage)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }, 300);
+}
+
+function toggleMsg(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const expanded = el.classList.toggle('expanded');
+  btn.textContent = expanded ? '접기 ▴' : '더보기 ▾';
+}
+function toggleBackupMsg(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('expanded');
+}
+function renderResults(r) {
+  GRADE_CONFIG.forEach(({key,cls},gi)=>{
+    const c=document.getElementById(key); c.innerHTML='';
+    r[key].forEach((e,i)=>c.appendChild(renderWinnerCard(e,cls,gi*120+i*60,key)));
+  });
+  const tb=document.getElementById('backupList'); tb.innerHTML='';
+  r.backup.forEach((e,i)=>{
+    const tr=document.createElement('tr');
+    const bmId=`bm-${i}`;
+    tr.innerHTML=`<td class="td-rank">${i+1}</td><td class="td-nick">${escHtml(e.nickname)}</td><td class="td-uid">${e.사용자ID}</td><td><span class="score-pill">${e.score}점</span></td><td class="msg-preview" id="${bmId}" onclick="toggleBackupMsg('${bmId}')" title="클릭하여 전체 보기">${escHtml(e.cheerMessage)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function exportResults() {
+  if (!drawResults) return;
+  const rows=[['등급','닉네임','사용자ID','응모ID','응원메시지','진정성점수']];
+  const lbl={winners1:'1등',winners2:'2등',winners3:'3등'};
+  for (const{key}of GRADE_CONFIG) for(const e of drawResults[key]) rows.push([lbl[key],e.nickname,e.사용자ID,e.응모ID,e.cheerMessage,e.score]);
+  rows.push([]);
+  rows.push(['예비순위','닉네임','사용자ID','응모ID','응원메시지','진정성점수']);
+  drawResults.backup.forEach((e,i)=>rows.push([i+1,e.nickname,e.사용자ID,e.응모ID,e.cheerMessage,e.score]));
+  const ws=XLSX.utils.aoa_to_sheet(rows), wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'당첨자');
+  XLSX.writeFile(wb,'MCBE_당첨자_선정결과.xlsx');
+}
+function parseExcel(file) {
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'});
+    const json=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    allEntries=json.map(row=>{
+      const raw=row['응모메시지']||row['message']||'';
+      return{응모ID:row['응모ID']||'',응모템플릿ID:row['응모템플릿ID']||'',사용자ID:String(row['사용자ID']||''),응모일시:row['응모일시']||'',cheerMessage:parseMessage(raw),nickname:parseNickname(raw)};
+    }).filter(e=>e.cheerMessage);
+    updateStats();
+    ['statsSection','filterSection','drawSection'].forEach(id=>document.getElementById(id).classList.remove('hidden'));
+    document.getElementById('drawBtn').disabled=false;
+  };
+  reader.readAsBinaryString(file);
+}
+function updateStats() {
+  const pool=getPool();
+  document.getElementById('statTotal').textContent=allEntries.length;
+  document.getElementById('statQualified').textContent=pool.length;
+  document.getElementById('statExcluded').textContent=allEntries.length-pool.length;
+}
+function renderKeywordTags() {
+  const c=document.getElementById('keywordTags'); c.innerHTML='';
+  DEFAULT_KEYWORDS.forEach(kw=>{
+    const t=document.createElement('span');
+    t.className='tag'+(activeKeywords.has(kw)?' active':'');
+    t.textContent=kw;
+    t.onclick=()=>{ activeKeywords.has(kw)?activeKeywords.delete(kw):activeKeywords.add(kw); t.classList.toggle('active'); if(allEntries.length)updateStats(); };
+    c.appendChild(t);
+  });
+}
+
+document.getElementById('uploadZone').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change',e=>{if(e.target.files[0])parseExcel(e.target.files[0]);});
+const zone=document.getElementById('uploadZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over');});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');if(e.dataTransfer.files[0])parseExcel(e.dataTransfer.files[0]);});
+['minLength','minKorean','dedupMode'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(allEntries.length)updateStats();}));
+
+document.getElementById('drawBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('drawBtn');
+  btn.classList.add('spinning'); btn.disabled=true; btn.textContent='추첨하는 중이에요...';
+  setTimeout(()=>{
+    const pool=getPool(), needed=GRADE_CONFIG.reduce((s,g)=>s+g.count,0);
+    if(pool.length<needed){ alert(`추첨 대상(${pool.length}명)이 필요 인원(${needed}명)보다 적어요. 필터 기준을 조금 완화해 주세요.`); btn.classList.remove('spinning'); btn.disabled=false; btn.textContent='추첨 시작하기'; return; }
+    let rem=[...pool]; const r={};
+    for(const{key,count}of GRADE_CONFIG){ const d=weightedDraw(rem,count); r[key]=d; const ids=new Set(d.map(e=>e.사용자ID)); rem=rem.filter(e=>!ids.has(e.사용자ID)); }
+    remainingPool = rem; // 재추첨을 위해 남은 풀 저장
+    r.backup=stratifiedShuffle(rem).slice(0,10);
+    drawResults=r; renderResults(r);
+    document.getElementById('resultsSection').classList.remove('hidden');
+    document.getElementById('exportBtn').style.display='inline-flex';
+    document.getElementById('resetBtn').style.display='inline-block';
+    btn.classList.remove('spinning'); btn.textContent='추첨이 완료됐어요';
+    document.getElementById('resultsSection').scrollIntoView({behavior:'smooth'});
+  },800);
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  drawResults=null;
+  document.getElementById('resultsSection').classList.add('hidden');
+  document.getElementById('exportBtn').style.display='none';
+  document.getElementById('resetBtn').style.display='none';
+  const btn=document.getElementById('drawBtn'); btn.disabled=false; btn.textContent='추첨 시작하기';
+  updateStats();
+});
+document.getElementById('exportBtn').addEventListener('click',exportResults);
+
+renderKeywordTags();
+document.getElementById('drawBtn').disabled=true;
+</script>
+</body>
+</html>
